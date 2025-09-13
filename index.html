@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS VPC & Networking Explained</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --aws-orange: #FF9900;
+            --aws-dark: #1a1f2e;
+            --aws-medium: #2a384b;
+            --aws-light-bg: #374151;
+            --aws-border-color: #4b5f76;
+            --text-light: #e2e8f0;
+            --text-medium: #9ca3af;
+            --text-dark: #6b7280;
+            --glow-color: rgba(255, 153, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--aws-dark) 0%, #0f172a 100%);
+            color: var(--text-light);
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        
+        /* Animated background particles */
+        .particle {
+            position: absolute;
+            background: var(--aws-orange);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+        
+        /* Enhanced hero section */
+        .hero-background {
+            position: relative;
+            background: linear-gradient(135deg, rgba(26, 31, 46, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%),
+                        url('https://images.unsplash.com/photo-1518432021387-a36b5391cd26?auto=format&fit=crop&q=80&w=2670');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow: hidden;
+        }
+        
+        .hero-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 153, 0, 0.1) 70%);
+            animation: shimmer 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes shimmer {
+            0% { opacity: 0.3; }
+            100% { opacity: 0.7; }
+        }
+        
+        /* Glassmorphism effects */
+        .glass-card {
+            background: rgba(55, 65, 81, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        /* Enhanced navigation */
+        .nav-link {
+            position: relative;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, var(--aws-orange), #f5b759);
+            border-radius: 0.5rem;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+            z-index: -1;
+        }
+        
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            opacity: 0.2;
+            transform: scale(1);
+        }
+        
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--aws-orange);
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+        
+        /* Interactive cards with 3D effects */
+        .interactive-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .interactive-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 153, 0, 0.1) 50%, transparent 70%);
+            transform: rotate(45deg);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .interactive-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 
+                        0 0 20px rgba(255, 153, 0, 0.3),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        
+        .interactive-card:hover::before {
+            opacity: 1;
+            animation: shine 1s ease-in-out;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(45deg) translate(-100%, -100%); }
+            100% { transform: rotate(45deg) translate(100%, 100%); }
+        }
+        
+        /* Enhanced CIDR calculator */
+        .cidr-input {
+            width: 70px;
+            height: 70px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(145deg, var(--aws-medium), var(--aws-light-bg));
+            border: 2px solid var(--aws-border-color);
+            color: var(--text-light);
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .cidr-input::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 153, 0, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .cidr-input:focus {
+            outline: none;
+            border-color: var(--aws-orange);
+            box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.3),
+                        inset 0 2px 4px rgba(0, 0, 0, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .cidr-input:focus::before {
+            opacity: 1;
+        }
+        
+        .binary-bit {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            line-height: 20px;
+            font-size: 0.75rem;
+            text-align: center;
+            border-radius: 4px;
+            background: linear-gradient(145deg, #4B5563, #374151);
+            color: white;
+            margin: 0 1px;
+            font-family: monospace;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .binary-bit.network {
+            background: linear-gradient(145deg, var(--aws-orange), #f5b759);
+            color: black;
+            transform: scale(1.1);
+            box-shadow: 0 4px 8px rgba(255, 153, 0, 0.3);
+            animation: pulse-glow 2s infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 4px 8px rgba(255, 153, 0, 0.3); }
+            50% { box-shadow: 0 6px 12px rgba(255, 153, 0, 0.5); }
+        }
+        
+        .binary-bit:hover {
+            transform: translateY(-2px) scale(1.05);
+        }
+        
+        /* Enhanced workflow diagram */
+        .flowchart-node {
+            fill: var(--aws-medium);
+            stroke: var(--aws-border-color);
+            stroke-width: 2;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
+        }
+        
+        .flowchart-node-group.active .flowchart-node,
+        .flowchart-node-group:hover .flowchart-node {
+            fill: #3e5069;
+            stroke: var(--aws-orange);
+            stroke-width: 3;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 20px var(--glow-color));
+            animation: node-pulse 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes node-pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+        
+        .flowchart-text {
+            font-family: 'Inter', sans-serif;
+            fill: var(--text-light);
+            font-size: 11px;
+            font-weight: 600;
+            text-anchor: middle;
+            pointer-events: none;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .flowchart-arrow {
+            stroke: var(--text-medium);
+            stroke-width: 2;
+            marker-end: url(#arrowhead-flow);
+            transition: all 0.4s ease;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+        
+        .flowchart-arrow.active {
+            stroke: var(--aws-orange);
+            stroke-width: 3;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3)) drop-shadow(0 0 10px var(--glow-color));
+            animation: arrow-flow 2s ease-in-out infinite;
+        }
+        
+        @keyframes arrow-flow {
+            0%, 100% { stroke-dasharray: 0, 100; }
+            50% { stroke-dasharray: 50, 50; }
+        }
+        
+        /* Morphing background shapes */
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(255, 153, 0, 0.1), rgba(245, 183, 89, 0.1));
+            animation: morph 20s ease-in-out infinite;
+            z-index: -1;
+        }
+        
+        @keyframes morph {
+            0%, 100% { 
+                border-radius: 50% 40% 60% 30%;
+                transform: rotate(0deg) scale(1);
+            }
+            25% { 
+                border-radius: 40% 50% 30% 60%;
+                transform: rotate(90deg) scale(1.1);
+            }
+            50% { 
+                border-radius: 60% 30% 50% 40%;
+                transform: rotate(180deg) scale(0.9);
+            }
+            75% { 
+                border-radius: 30% 60% 40% 50%;
+                transform: rotate(270deg) scale(1.05);
+            }
+        }
+        
+        /* Enhanced text animations */
+        .gradient-text {
+            background: linear-gradient(90deg, var(--aws-orange), #f5b759, #ff6b35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 100%;
+            animation: gradient-shift 3s ease-in-out infinite;
+        }
+        
+        @keyframes gradient-shift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        /* Progress indicator for scrolling */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 9999;
+        }
+        
+        .scroll-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--aws-orange), #f5b759);
+            width: 0%;
+            transition: width 0.1s ease;
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        
+        /* Tooltip system */
+        .tooltip {
+            position: relative;
+            cursor: help;
+        }
+        
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(-50%) translateY(-5px);
+        }
+        
+        /* Mobile responsiveness improvements */
+        @media (max-width: 768px) {
+            .cidr-input {
+                width: 50px;
+                height: 50px;
+                font-size: 1rem;
+            }
+            
+            .binary-bit {
+                width: 16px;
+                height: 16px;
+                line-height: 16px;
+                font-size: 0.6rem;
+            }
+            
+            .interactive-card:hover {
+                transform: translateY(-5px);
+            }
+        }
+        
+        /* Loading animation */
+        .loading {
+            opacity: 0;
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Section transitions */
+        .section-transition {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-transition::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 153, 0, 0.1), transparent);
+            animation: section-reveal 2s ease-in-out;
+        }
+        
+        @keyframes section-reveal {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+    <div class="scroll-progress">
+        <div class="scroll-progress-bar" id="scrollProgress"></div>
+    </div>
+
+    <div id="particles-container"></div>
+
+    <div class="bg-shape" style="width: 300px; height: 300px; top: 10%; right: 10%; animation-delay: 0s;"></div>
+    <div class="bg-shape" style="width: 200px; height: 200px; bottom: 20%; left: 5%; animation-delay: -10s;"></div>
+    <div class="bg-shape" style="width: 250px; height: 250px; top: 50%; left: 70%; animation-delay: -5s;"></div>
+
+    <header class="glass-card shadow-lg sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="relative">
+                    <svg class="h-8 w-8 text-white animate-spin" style="animation-duration: 10s;" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16.32 14.9l5.39 5.4a1 1 0 0 1-1.42 1.4l-5.38-5.38a8 8 0 1 1 1.41-1.41zM10 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12z"/>
+                    </svg>
+                    <div class="absolute inset-0 rounded-full bg-gradient-to-r from-orange-500 to-yellow-500 opacity-30 animate-ping"></div>
+                </div>
+                <h1 class="text-2xl font-bold text-white">Cloud Networking Deep Dive</h1>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-lg">
+                <a href="#networking" class="nav-link tooltip" data-tooltip="Learn the basics">Networking</a>
+                <a href="#calculator" class="nav-link tooltip" data-tooltip="Interactive CIDR tool">CIDR Calculator</a>
+                <a href="#vpc" class="nav-link tooltip" data-tooltip="VPC architecture">VPC</a>
+                <a href="#workflow" class="nav-link tooltip" data-tooltip="Traffic flow">Workflow</a>
+                <a href="#example" class="nav-link tooltip" data-tooltip="Real-world case">Example</a>
+            </div>
+            <button class="md:hidden text-white" id="mobile-menu-toggle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+        </nav>
+    </header>
+
+    <section class="min-h-[70vh] flex items-center justify-center hero-background section-transition">
+        <div class="text-center p-8 glass-card rounded-2xl shadow-2xl loading relative z-10">
+            <h2 class="text-5xl md:text-7xl font-black mb-4">
+                <span class="gradient-text">Mastering AWS VPC</span>
+            </h2>
+            <p class="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-8">
+                From foundational networking concepts to building your own isolated cloud infrastructure on AWS.
+            </p>
+            <a href="#networking" class="inline-block bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-bold py-3 px-8 rounded-full text-lg shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:scale-105 hover:rotate-1">
+                Start Learning
+                <svg class="inline-block w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <main>
+        <section id="networking" class="py-20 px-4 section-transition" style="background: linear-gradient(135deg, var(--aws-medium) 0%, var(--aws-dark) 100%);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12 loading">
+                    <h2 class="text-4xl font-bold">The Building Blocks of a Network</h2>
+                    <p class="text-lg text-gray-400 mt-2">Understanding the fundamentals before diving into the cloud.</p>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
+                    <div class="glass-card rounded-xl p-8 shadow-lg interactive-card loading" style="animation-delay: 0.1s;">
+                        <div class="flex items-center mb-4">
+                            <div class="w-3 h-3 bg-orange-500 rounded-full mr-3 animate-pulse"></div>
+                            <h3 class="text-2xl font-bold aws-orange">IPv4 Address</h3>
+                        </div>
+                        <p class="text-gray-300 mb-4">An IPv4 address is a 32-bit number that uniquely identifies a device on a network. It's represented as four blocks of numbers (octets), each ranging from 0 to 255, separated by dots.</p>
+                        <div class="relative">
+                            <p class="font-mono text-lg bg-gradient-to-r from-gray-900 to-gray-800 p-4 rounded-lg text-center text-white border border-gray-600">
+                                e.g., <span class="text-green-400 font-bold animate-pulse">192.168.1.10</span>
+                            </p>
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 hover:opacity-10 transition-opacity duration-500 rounded-lg"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-8 shadow-lg interactive-card loading" style="animation-delay: 0.2s;">
+                        <div class="flex items-center mb-4">
+                            <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3 animate-pulse"></div>
+                            <h3 class="text-2xl font-bold aws-orange">Subnet Mask</h3>
+                        </div>
+                        <p class="text-gray-300 mb-4">A subnet mask "masks" an IP address to divide it into two parts: the Network ID and the Host ID. The '1's in the mask correspond to the network portion, and the '0's correspond to the host portion.</p>
+                        <div class="relative">
+                            <p class="font-mono text-lg bg-gradient-to-r from-gray-900 to-gray-800 p-4 rounded-lg text-center text-white border border-gray-600">
+                                e.g., <span class="text-yellow-400 font-bold animate-pulse">255.255.255.0</span>
+                            </p>
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 hover:opacity-10 transition-opacity duration-500 rounded-lg"></div>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-xl p-8 shadow-lg md:col-span-2 interactive-card loading" style="animation-delay: 0.3s;">
+                         <div class="flex items-center mb-4">
+                            <div class="w-3 h-3 bg-purple-500 rounded-full mr-3 animate-pulse"></div>
+                            <h3 class="text-2xl font-bold aws-orange">Network ID & Host ID</h3>
+                        </div>
+                         <p class="text-gray-300 mb-6">Applying the subnet mask to an IP address reveals these two critical components:</p>
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div class="glass-card p-6 rounded-lg border border-cyan-500/30">
+                                <h4 class="text-xl font-semibold text-cyan-400 mb-3 flex items-center">
+                                    <span class="w-2 h-2 bg-cyan-400 rounded-full mr-2 animate-ping"></span>
+                                    Network ID
+                                </h4>
+                                <p class="text-gray-300">Identifies the specific network (the "street") a device is on. All devices on the same subnet share the same Network ID. It's the first address in the range.</p>
+                            </div>
+                            <div class="glass-card p-6 rounded-lg border border-purple-500/30">
+                                <h4 class="text-xl font-semibold text-purple-400 mb-3 flex items-center">
+                                    <span class="w-2 h-2 bg-purple-400 rounded-full mr-2 animate-ping"></span>
+                                    Host ID
+                                </h4>
+                                <p class="text-gray-300">Identifies a specific device (the "house number") on that network. Each device on a subnet must have a unique Host ID.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="calculator" class="py-20 px-4" style="background: linear-gradient(135deg, var(--aws-dark) 0%, #0f172a 100%);">
+            <div class="container mx-auto text-center loading">
+                <h2 class="text-4xl font-bold mb-4">Interactive CIDR Calculator</h2>
+                <p class="text-lg text-gray-400 mb-10">Visualize and calculate network ranges with IPv4 CIDR blocks.</p>
+                <div class="glass-card max-w-6xl mx-auto p-8 rounded-2xl shadow-2xl">
+                    <div class="flex justify-center items-center gap-2 md:gap-4 mb-8">
+                        <input type="number" id="octet1" class="cidr-input" min="0" max="255" value="192">
+                        <span class="text-2xl text-gray-400 font-bold animate-pulse">.</span>
+                        <input type="number" id="octet2" class="cidr-input" min="0" max="255" value="168">
+                        <span class="text-2xl text-gray-400 font-bold animate-pulse">.</span>
+                        <input type="number" id="octet3" class="cidr-input" min="0" max="255" value="1">
+                        <span class="text-2xl text-gray-400 font-bold animate-pulse">.</span>
+                        <input type="number" id="octet4" class="cidr-input" min="0" max="255" value="0">
+                        <span class="text-2xl text-gray-400 font-bold mx-2">/</span>
+                        <input type="number" id="cidr" class="cidr-input" min="0" max="32" value="24">
+                        <button id="randomize-ip" class="ml-4 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg text-white font-semibold hover:scale-105 transition-transform duration-300 tooltip" data-tooltip="Generate random IP">
+                            🎲
+                        </button>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-lg font-semibold mb-4 text-orange-400">Binary Representation</h4>
+                        <div id="binary-representation" class="flex flex-col md:flex-row justify-center items-center gap-2 font-mono text-sm"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-blue-500/30 hover:border-blue-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">Netmask</p>
+                            </div>
+                            <p id="netmask" class="text-xl font-bold text-white">-</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-green-500/30 hover:border-green-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">Network ID</p>
+                            </div>
+                            <p id="networkId" class="text-xl font-bold text-white">-</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-red-500/30 hover:border-red-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-red-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">Broadcast IP</p>
+                            </div>
+                            <p id="broadcastIp" class="text-xl font-bold text-white">-</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-yellow-500/30 hover:border-yellow-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">Available IPs</p>
+                            </div>
+                            <p id="count" class="text-xl font-bold text-white">-</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-purple-500/30 hover:border-purple-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-purple-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">First Usable IP</p>
+                            </div>
+                            <p id="firstIp" class="text-xl font-bold text-white">-</p>
+                        </div>
+                        <div class="glass-card p-6 rounded-lg interactive-card border border-cyan-500/30 hover:border-cyan-400/50">
+                            <div class="flex items-center mb-2">
+                                <div class="w-3 h-3 bg-cyan-500 rounded-full mr-2 animate-pulse"></div>
+                                <p class="text-sm text-gray-400">Last Usable IP</p>
+                            </div>
+                            <p id="lastIp" class="text-xl font-bold text-white">-</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <h4 class="text-lg font-semibold mb-4 text-orange-400">Subnet Visualization</h4>
+                        <div id="subnet-visual" class="bg-gradient-to-r from-gray-900 to-gray-800 p-6 rounded-lg border border-gray-600">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm text-gray-400">Network Range</span>
+                                <span class="text-sm text-gray-400">Hosts Available</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-4 overflow-hidden">
+                                <div id="network-bar" class="bg-gradient-to-r from-orange-500 to-yellow-500 h-full transition-all duration-500 flex items-center justify-center text-xs font-bold text-black">
+                                    Network
+                                </div>
+                            </div>
+                            <div class="flex justify-between mt-2 text-xs text-gray-400">
+                                <span id="range-start">-</span>
+                                <span id="range-end">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="vpc" class="py-20 px-4 section-transition" style="background: linear-gradient(135deg, var(--aws-medium) 0%, var(--aws-dark) 100%);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12 loading">
+                    <h2 class="text-4xl font-bold">What is an AWS VPC?</h2>
+                    <p class="text-lg text-gray-400 mt-2 max-w-3xl mx-auto">VPC stands for Virtual Private Cloud. It's your own private, isolated section of the AWS cloud where you can launch resources in a virtual network that you define.</p>
+                </div>
+                <div class="grid lg:grid-cols-5 gap-8 items-start">
+                    <div class="lg:col-span-3 loading">
+                        <div class="glass-card rounded-2xl overflow-hidden shadow-2xl">
+                            <div class="p-6 bg-gradient-to-r from-orange-500/20 to-yellow-500/20">
+                                <h3 class="text-xl font-bold text-white mb-2">VPC Architecture Overview</h3>
+                                <p class="text-gray-300 text-sm">Interactive diagram - hover over components for details</p>
+                            </div>
+                            <div class="relative group">
+                                <img src="transit_gateway.png" alt="VPC Architecture with Transit Gateway" class="w-full h-auto transition-transform duration-300 group-hover:scale-105">
+                                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="glass-card p-6 rounded-lg interactive-card component-explanation loading border-l-4 border-blue-500" style="animation-delay: 0.1s;">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-lg text-blue-400">Public & Private Subnets</h4>
+                            </div>
+                            <p class="text-sm text-gray-300">Subnets partition your VPC's IP address range. Public subnets host resources that need direct internet access (e.g., Load Balancers, NAT Gateways), while private subnets are for resources that should not be directly exposed (e.g., Application Servers, Database Servers).</p>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-lg interactive-card component-explanation loading border-l-4 border-green-500" style="animation-delay: 0.2s;">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M3 3a1 1 0 000 2v8a2 2 0 002 2h2.586l-1.293 1.293a1 1 0 101.414 1.414L10 15.414l2.293 2.293a1 1 0 001.414-1.414L12.414 15H15a2 2 0 002-2V5a1 1 0 100-2H3z"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-lg text-green-400">Internet Gateway (IGW)</h4>
+                            </div>
+                            <p class="text-sm text-gray-300">This is the entry and exit point for internet-routable traffic in your VPC. Resources in public subnets use the IGW to communicate directly with the internet.</p>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-lg interactive-card component-explanation loading border-l-4 border-yellow-500" style="animation-delay: 0.3s;">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-lg text-yellow-400">NAT Gateway</h4>
+                            </div>
+                            <p class="text-sm text-gray-300">Located in a public subnet, the NAT Gateway allows instances in private subnets to initiate outbound connections to the internet (e.g., for software updates) without being directly accessible from the internet.</p>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-lg interactive-card component-explanation loading border-l-4 border-purple-500" style="animation-delay: 0.4s;">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-lg text-purple-400">Load Balancer (ELB)</h4>
+                            </div>
+                            <p class="text-sm text-gray-300">Distributes incoming application traffic across multiple targets, such as EC2 instances, in multiple Availability Zones. This increases the availability and fault tolerance of your applications.</p>
+                        </div>
+                        
+                        <div class="glass-card p-6 rounded-lg interactive-card component-explanation loading border-l-4 border-red-500" style="animation-delay: 0.5s;">
+                            <div class="flex items-center mb-3">
+                                <div class="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mr-3">
+                                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M18 8a6 6 0 01-7.743 5.743L10 14l-4 4-4-4 .257-.257A6 6 0 1118 8zm-6-2a1 1 0 10-2 0 4 4 0 104 4 1 1 0 10-2 0 2 2 0 11-2-2z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <h4 class="font-bold text-lg text-red-400">VPN & Direct Connect</h4>
+                            </div>
+                            <p class="text-sm text-gray-300">These services provide private connectivity options from your on-premises network to your VPC. A VPN connection uses the public internet but encrypts traffic, while Direct Connect establishes a dedicated, private network connection.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="workflow" class="py-20 px-4" style="background: linear-gradient(135deg, var(--aws-dark) 0%, #0f172a 100%);">
+            <div class="container mx-auto loading">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold">VPC Traffic Workflow</h2>
+                    <p class="text-lg text-gray-400 mt-2">A visual guide to how requests flow in and out of a typical VPC setup. Click nodes to highlight the path!</p>
+                </div>
+                <div class="glass-card p-8 rounded-2xl shadow-2xl">
+                    <div class="mb-6 flex justify-center space-x-4">
+                        <button id="simulate-inbound" class="px-6 py-2 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg text-white font-semibold hover:scale-105 transition-transform duration-300">
+                            ▶️ Simulate Inbound Request
+                        </button>
+                        <button id="simulate-outbound" class="px-6 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg text-white font-semibold hover:scale-105 transition-transform duration-300">
+                            ▶️ Simulate Outbound Request
+                        </button>
+                        <button id="reset-simulation" class="px-6 py-2 bg-gradient-to-r from-gray-500 to-gray-600 rounded-lg text-white font-semibold hover:scale-105 transition-transform duration-300">
+                            🔄 Reset
+                        </button>
+                    </div>
+                    
+                    <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" id="workflow-svg" class="w-full h-auto">
+                         <defs>
+                            <marker id="arrowhead-flow" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#9ca3af" />
+                            </marker>
+                            <filter id="glow">
+                                <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+                                <feMerge> 
+                                    <feMergeNode in="coloredBlur"/>
+                                    <feMergeNode in="SourceGraphic"/>
+                                </feMerge>
+                            </filter>
+                        </defs>
+                        
+                        <defs>
+                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#374151" stroke-width="0.5" opacity="0.3"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid)" />
+                        
+                        <g id="node-user" class="flowchart-node-group" transform="translate(60, 225)">
+                            <circle class="flowchart-node" cx="0" cy="0" r="25" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="5">👤 User</text>
+                        </g>
+                        
+                        <g id="node-igw" class="flowchart-node-group" transform="translate(180, 100)">
+                            <rect class="flowchart-node" x="-60" y="-25" width="120" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">🌐 Internet Gateway</text>
+                            <text class="flowchart-label" y="15">(Entry/Exit Point)</text>
+                        </g>
+                        
+                        <g id="node-router" class="flowchart-node-group" transform="translate(180, 225)">
+                            <circle class="flowchart-node" cx="0" cy="0" r="30" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">🔀 VPC</text>
+                            <text class="flowchart-text" y="10">Router</text>
+                        </g>
+                        
+                        <g id="node-rt" class="flowchart-node-group" transform="translate(350, 100)">
+                            <rect class="flowchart-node" x="-60" y="-25" width="120" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">📋 Route Table</text>
+                            <text class="flowchart-label" y="15">0.0.0.0/0 → IGW</text>
+                        </g>
+                        
+                        <g id="node-nacl" class="flowchart-node-group" transform="translate(350, 225)">
+                            <rect class="flowchart-node" x="-60" y="-25" width="120" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">🛡️ Network ACL</text>
+                            <text class="flowchart-label" y="15">(Subnet Firewall)</text>
+                        </g>
+                        
+                        <g id="node-sg" class="flowchart-node-group" transform="translate(520, 225)">
+                            <rect class="flowchart-node" x="-60" y="-25" width="120" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">🔒 Security Group</text>
+                            <text class="flowchart-label" y="15">(Instance Firewall)</text>
+                        </g>
+                        
+                        <g id="node-ec2" class="flowchart-node-group" transform="translate(690, 225)">
+                            <rect class="flowchart-node" x="-50" y="-25" width="100" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">💻 EC2 Instance</text>
+                            <text class="flowchart-label" y="15">(Web Server)</text>
+                        </g>
+                        
+                        <g id="node-nat" class="flowchart-node-group" transform="translate(520, 350)">
+                            <rect class="flowchart-node" x="-60" y="-25" width="120" height="50" rx="8" filter="url(#glow)"/>
+                            <text class="flowchart-text" y="-5">🔄 NAT Gateway</text>
+                            <text class="flowchart-label" y="15">(Outbound Only)</text>
+                        </g>
+                        
+                        <path id="arrow-user-router" class="flowchart-arrow" d="M100 225 H 145" filter="url(#glow)"/>
+                        <path id="arrow-router-igw" class="flowchart-arrow" d="M180 195 V 155" filter="url(#glow)"/>
+                        <path id="arrow-igw-rt" class="flowchart-arrow" d="M240 100 H 285" filter="url(#glow)"/>
+                        <path id="arrow-router-nacl" class="flowchart-arrow" d="M210 225 H 285" filter="url(#glow)"/>
+                        <path id="arrow-rt-nacl" class="flowchart-arrow" d="M350 130 V 195" filter="url(#glow)"/>
+                        <path id="arrow-nacl-sg" class="flowchart-arrow" d="M410 225 H 455" filter="url(#glow)"/>
+                        <path id="arrow-sg-ec2" class="flowchart-arrow" d="M580 225 H 635" filter="url(#glow)"/>
+                        
+                        <path id="arrow-ec2-sg" class="flowchart-arrow" d="M635 235 H 580" stroke-dasharray="5,5" filter="url(#glow)"/>
+                        <path id="arrow-sg-nacl" class="flowchart-arrow" d="M455 235 H 410" stroke-dasharray="5,5" filter="url(#glow)"/>
+                        <path id="arrow-nacl-router" class="flowchart-arrow" d="M285 235 H 210" stroke-dasharray="5,5" filter="url(#glow)"/>
+                        <path id="arrow-router-user" class="flowchart-arrow" d="M145 235 H 100" stroke-dasharray="5,5" filter="url(#glow)"/>
+                        
+                        <path id="arrow-ec2-nat" class="flowchart-arrow" d="M690 255 C 690 320, 580 350, 580 350" fill="none" filter="url(#glow)"/>
+                    </svg>
+                    
+                    <div id="flow-status" class="mt-6 p-4 glass-card rounded-lg text-center">
+                        <p class="text-gray-400">Click a simulation button to see how traffic flows through your VPC</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="example" class="py-20 px-4 section-transition" style="background: linear-gradient(135deg, var(--aws-medium) 0%, var(--aws-dark) 100%);">
+            <div class="container mx-auto">
+                <div class="text-center mb-12 loading">
+                    <h2 class="text-4xl font-bold">Real-World Application</h2>
+                    <p class="text-lg text-gray-400 mt-2 max-w-4xl mx-auto">See how "MediCare Analytics" transformed their slow, complex network into a scalable, high-performance hybrid cloud architecture.</p>
+                </div>
+        
+                <div class="space-y-12">
+                    <div class="glass-card p-8 rounded-2xl shadow-2xl loading border-l-4 border-red-500">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mr-4">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-bold text-red-400">The Problem: A Growing Hybrid Network</h3>
+                        </div>
+                        <p class="text-gray-300 mb-8 text-lg">"MediCare Analytics" uses a hybrid model where a secure on-premises data center connects to multiple AWS VPCs. Their initial design created significant bottlenecks and management challenges as they scaled.</p>
+                        
+                        <div class="grid md:grid-cols-2 gap-8">
+                            <div>
+                                <h4 class="text-2xl font-bold text-gray-300 mb-4">Current Architecture Issues</h4>
+                                <div class="space-y-4">
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                                            <span class="text-white text-sm font-bold">!</span>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-semibold text-red-400">Bottleneck Issues</h5>
+                                            <p class="text-gray-300 text-sm">Slow, unreliable data transfers over VPN connections causing 60% performance degradation</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                                            <span class="text-white text-sm font-bold">⚠</span>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-semibold text-yellow-400">Complexity Nightmare</h5>
+                                            <p class="text-gray-300 text-sm">Non-scalable mesh of 15+ peering connections becoming unmanageable</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-start space-x-3">
+                                        <div class="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mt-1 flex-shrink-0">
+                                            <span class="text-white text-sm font-bold">$</span>
+                                        </div>
+                                        <div>
+                                            <h5 class="font-semibold text-blue-400">High Operational Costs</h5>
+                                            <p class="text-gray-300 text-sm">$50K+ monthly in redundant services and bandwidth charges</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="glass-card p-4 rounded-lg">
+                                <img src="vpc_peering.png" alt="Complex initial architecture with VPC Peering" class="w-full rounded-lg">
+                                <p class="text-center text-sm text-gray-400 mt-2">The "Spider Web" - Complex initial architecture</p>
+                            </div>
+                        </div>
+                    </div>
+        
+                    <div class="glass-card p-8 rounded-2xl shadow-2xl loading border-l-4 border-green-500" style="animation-delay: 0.2s;">
+                        <div class="flex items-center mb-6">
+                            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mr-4">
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                            </div>
+                            <h3 class="text-3xl font-bold text-green-400">The Solution: Hub-and-Spoke Architecture</h3>
+                        </div>
+                        
+                        <div class="mb-8">
+                            <div class="glass-card p-6 rounded-lg mb-6">
+                                <img src="transit_gateway.png" alt="Hub-and-spoke architecture with Transit Gateway" class="w-full rounded-lg">
+                                <p class="text-center text-sm text-gray-400 mt-2">The Hub-and-Spoke Model - Streamlined architecture</p>
+                            </div>
+                            
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div class="glass-card p-6 rounded-lg interactive-card border border-green-500/30 hover:border-green-400/50">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center mr-3">
+                                            <span class="text-white font-bold">1</span>
+                                        </div>
+                                        <h4 class="text-xl font-bold text-green-400">Fix the Connection</h4>
+                                    </div>
+                                    <p class="text-gray-300 mb-3">Replaced slow VPN with <strong class="text-green-400">AWS Direct Connect</strong></p>
+                                    <div class="text-sm text-gray-400">
+                                        <p>• 10Gbps dedicated connection</p>
+                                        <p>• 99.9% uptime SLA</p>
+                                        <p>• 60% cost reduction</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="glass-card p-6 rounded-lg interactive-card border border-blue-500/30 hover:border-blue-400/50">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+                                            <span class="text-white font-bold">2</span>
+                                        </div>
+                                        <h4 class="text-xl font-bold text-blue-400">Simplify Routing</h4>
+                                    </div>
+                                    <p class="text-gray-300 mb-3">Deployed <strong class="text-blue-400">AWS Transit Gateway</strong> as central hub</p>
+                                    <div class="text-sm text-gray-400">
+                                        <p>• Single point of connectivity</p>
+                                        <p>• Eliminated 15+ peering connections</p>
+                                        <p>• Simplified route management</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="glass-card p-6 rounded-lg interactive-card border border-purple-500/30 hover:border-purple-400/50">
+                                    <div class="flex items-center mb-4">
+                                        <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+                                            <span class="text-white font-bold">3</span>
+                                        </div>
+                                        <h4 class="text-xl font-bold text-purple-400">Centralize Services</h4>
+                                    </div>
+                                    <p class="text-gray-300 mb-3">Created <strong class="text-purple-400">Shared Services VPC</strong> for common tools</p>
+                                    <div class="text-sm text-gray-400">
+                                        <p>• Centralized Active Directory</p>
+                                        <p>• Shared monitoring tools</p>
+                                        <p>• 40% operational cost savings</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 glass-card p-6 rounded-lg bg-gradient-to-r from-green-500/10 to-blue-500/10">
+                            <h4 class="text-2xl font-bold text-center mb-6 text-green-400">Transformation Results</h4>
+                            <div class="grid md:grid-cols-4 gap-6 text-center">
+                                <div class="bg-black/20 p-4 rounded-lg">
+                                    <div class="text-3xl font-bold text-green-400 mb-2">300%</div>
+                                    <div class="text-sm text-gray-300">Performance Improvement</div>
+                                </div>
+                                <div class="bg-black/20 p-4 rounded-lg">
+                                    <div class="text-3xl font-bold text-blue-400 mb-2">60%</div>
+                                    <div class="text-sm text-gray-300">Cost Reduction</div>
+                                </div>
+                                <div class="bg-black/20 p-4 rounded-lg">
+                                    <div class="text-3xl font-bold text-purple-400 mb-2">90%</div>
+                                    <div class="text-sm text-gray-300">Management Simplification</div>
+                                </div>
+                                <div class="bg-black/20 p-4 rounded-lg">
+                                    <div class="text-3xl font-bold text-yellow-400 mb-2">99.9%</div>
+                                    <div class="text-sm text-gray-300">Uptime Achievement</div>
+                                </div>
+                            </div>
+                        </div>
+
+                         <div class="mt-8">
+                            <h4 class="text-2xl font-bold text-center mb-6 text-white">How the New Architecture Solves Each Problem</h4>
+                            <div class="grid md:grid-cols-3 gap-6 text-left">
+                                <div class="glass-card p-6 rounded-lg border border-red-500/30">
+                                    <p class="font-semibold text-red-400 mb-2">Problem: Connectivity Bottleneck</p>
+                                    <p class="text-sm text-gray-400 mb-4">The slow Site-to-Site VPN was unreliable for large, daily data transfers.</p>
+                                    <p class="font-semibold text-green-400 mb-2">Fix: AWS Direct Connect</p>
+                                    <p class="text-sm text-gray-300">This dedicated, private 10 Gbps fiber link to AWS bypasses the public internet, ensuring fast and predictable data transfers.</p>
+                                </div>
+                                <div class="glass-card p-6 rounded-lg border border-yellow-500/30">
+                                    <p class="font-semibold text-yellow-400 mb-2">Problem: Routing Complexity</p>
+                                    <p class="text-sm text-gray-400 mb-4">The VPC Peering "spider web" was hard to manage and didn't scale as new VPCs were added.</p>
+                                    <p class="font-semibold text-green-400 mb-2">Fix: AWS Transit Gateway</p>
+                                    <p class="text-sm text-gray-300">Acting as a central cloud router, each VPC connects just once. This simplifies routing and makes adding new VPCs easy.</p>
+                                </div>
+                                <div class="glass-card p-6 rounded-lg border border-blue-500/30">
+                                    <p class="font-semibold text-blue-400 mb-2">Problem: High Costs & Redundancy</p>
+                                    <p class="text-sm text-gray-400 mb-4">Duplicate tools and constant authentication traffic over the expensive VPN link increased costs.</p>
+                                    <p class="font-semibold text-green-400 mb-2">Fix: Shared Services VPC</p>
+                                    <p class="text-sm text-gray-300">Centralizes tools like Active Directory. All VPCs access them over the fast internal network, reducing costs and management overhead.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="relative py-12 overflow-hidden" style="background: linear-gradient(135deg, var(--aws-dark) 0%, #0f172a 100%);">
+        <div class="absolute inset-0">
+            <div class="bg-shape" style="width: 200px; height: 200px; top: 20%; right: 10%; opacity: 0.1;"></div>
+            <div class="bg-shape" style="width: 150px; height: 150px; bottom: 10%; left: 20%; opacity: 0.1;"></div>
+        </div>
+        <div class="container mx-auto text-center relative z-10">
+            <div class="glass-card p-8 rounded-2xl max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold mb-4 gradient-text">Ready to Build Your VPC?</h3>
+                <p class="text-gray-400 mb-6">Take your cloud networking skills to the next level with hands-on practice.</p>
+                <div class="flex justify-center space-x-4 mb-6">
+                    <a href="#" class="px-6 py-3 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-lg text-black font-semibold hover:scale-105 transition-transform duration-300">
+                        🚀 Start Lab Environment
+                    </a>
+                    <a href="#" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg text-white font-semibold hover:scale-105 transition-transform duration-300">
+                        📚 More Resources
+                    </a>
+                </div>
+                <p class="text-sm text-gray-500">&copy; 2025 Cloud Networking Deep Dive. All concepts illustrated for educational purposes.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Enhanced variables and elements
+        const octet1 = document.getElementById('octet1');
+        const octet2 = document.getElementById('octet2');
+        const octet3 = document.getElementById('octet3');
+        const octet4 = document.getElementById('octet4');
+        const cidrInput = document.getElementById('cidr');
+        const randomizeBtn = document.getElementById('randomize-ip');
+        const allInputs = [octet1, octet2, octet3, octet4, cidrInput];
+        
+        const netmaskEl = document.getElementById('netmask');
+        const networkIdEl = document.getElementById('networkId');
+        const broadcastIpEl = document.getElementById('broadcastIp');
+        const countEl = document.getElementById('count');
+        const firstIpEl = document.getElementById('firstIp');
+        const lastIpEl = document.getElementById('lastIp');
+        const binaryRepEl = document.getElementById('binary-representation');
+        const networkBar = document.getElementById('network-bar');
+        const rangeStart = document.getElementById('range-start');
+        const rangeEnd = document.getElementById('range-end');
+        
+        // Scroll progress bar
+        const scrollProgress = document.getElementById('scrollProgress');
+        
+        // Workflow elements
+        const simulateInbound = document.getElementById('simulate-inbound');
+        const simulateOutbound = document.getElementById('simulate-outbound');
+        const resetSimulation = document.getElementById('reset-simulation');
+        const flowStatus = document.getElementById('flow-status');
+        
+        // Utility functions
+        function ipToInt(ip) { 
+            return ip.split('.').reduce((int, octet) => (int << 8) + parseInt(octet, 10), 0) >>> 0; 
+        }
+        
+        function intToIp(int) { 
+            return `${(int >>> 24)}.${(int >> 16) & 255}.${(int >> 8) & 255}.${int & 255}`; 
+        }
+        
+        function animateValue(element, start, end, duration = 1000) {
+            const startTime = performance.now();
+            const animate = (currentTime) => {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const value = Math.floor(start + (end - start) * progress);
+                element.textContent = value.toLocaleString();
+                if (progress < 1) requestAnimationFrame(animate);
+            };
+            requestAnimationFrame(animate);
+        }
+
+        // Enhanced CIDR calculator with animations
+        function calculateCIDR() {
+            const ip = `${octet1.value}.${octet2.value}.${octet3.value}.${octet4.value}`;
+            const cidr = parseInt(cidrInput.value, 10);
+            
+            if (isNaN(cidr) || cidr < 0 || cidr > 32) return;
+            
+            const ipInt = ipToInt(ip);
+            const maskInt = (0xFFFFFFFF << (32 - cidr)) >>> 0;
+            const networkInt = (ipInt & maskInt) >>> 0;
+            const broadcastInt = (networkInt | (~maskInt)) >>> 0;
+            const hostBits = 32 - cidr;
+            const ipCount = hostBits > 0 ? Math.pow(2, hostBits) : 1;
+            const usableCount = ipCount > 2 ? ipCount - 2 : 0;
+            
+            // Update basic info with smooth transitions
+            netmaskEl.style.opacity = '0.5';
+            setTimeout(() => {
+                netmaskEl.textContent = intToIp(maskInt);
+                networkIdEl.textContent = intToIp(networkInt);
+                broadcastIpEl.textContent = intToIp(broadcastInt);
+                firstIpEl.textContent = usableCount > 0 ? intToIp(networkInt + 1) : 'N/A';
+                lastIpEl.textContent = usableCount > 0 ? intToIp(broadcastInt - 1) : 'N/A';
+                
+                netmaskEl.style.opacity = '1';
+                networkIdEl.style.opacity = '1';
+                broadcastIpEl.style.opacity = '1';
+                firstIpEl.style.opacity = '1';
+                lastIpEl.style.opacity = '1';
+            }, 150);
+            
+            // Animate the count
+            const currentCount = parseInt(countEl.textContent.replace(/,/g, '')) || 0;
+            animateValue(countEl, currentCount, usableCount, 500);
+            
+            // Update subnet visualization
+            const percentage = ((Math.pow(2, cidr) / Math.pow(2, 32)) * 100);
+            networkBar.style.width = `${Math.max(percentage * 100, 5)}%`;
+            rangeStart.textContent = intToIp(networkInt);
+            rangeEnd.textContent = intToIp(broadcastInt);
+            
+            updateBinaryRepresentation(ip, cidr);
+        }
+        
+        function updateBinaryRepresentation(ip, cidr) {
+            let binaryHTML = '';
+            let bitsCounted = 0;
+            
+            ip.split('.').forEach((octet, octetIndex) => {
+                const binary = parseInt(octet).toString(2).padStart(8, '0');
+                let groupHTML = '<div class="binary-bit-group flex items-center justify-center mb-2">';
+                
+                for (let i = 0; i < 8; i++) {
+                    const isNetwork = bitsCounted < cidr;
+                    groupHTML += `<span class="binary-bit ${isNetwork ? 'network' : ''}" 
+                                        data-position="${bitsCounted}" 
+                                        title="Bit ${bitsCounted + 1}: ${isNetwork ? 'Network' : 'Host'}">${binary[i]}</span>`;
+                    bitsCounted++;
+                }
+                
+                groupHTML += '</div>';
+                if (octetIndex < 3) groupHTML += '<div class="text-2xl text-gray-400 mx-2">.</div>';
+                binaryHTML += groupHTML;
+            });
+            
+            binaryRepEl.innerHTML = binaryHTML;
+            
+            // Add hover effects to binary bits
+            document.querySelectorAll('.binary-bit').forEach(bit => {
+                bit.addEventListener('mouseenter', () => {
+                    bit.style.transform = 'translateY(-3px) scale(1.1)';
+                });
+                bit.addEventListener('mouseleave', () => {
+                    bit.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+        }
+
+        // Randomize IP functionality
+        randomizeBtn.addEventListener('click', () => {
+            randomizeBtn.style.transform = 'rotate(360deg)';
+            setTimeout(() => {
+                octet1.value = Math.floor(Math.random() * 256);
+                octet2.value = Math.floor(Math.random() * 256);
+                octet3.value = Math.floor(Math.random() * 256);
+                octet4.value = Math.floor(Math.random() * 256);
+                cidrInput.value = Math.floor(Math.random() * 33);
+                calculateCIDR();
+                randomizeBtn.style.transform = 'rotate(0deg)';
+            }, 300);
+        });
+
+        // Enhanced scroll progress
+        function updateScrollProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            scrollProgress.style.width = scrollPercent + '%';
+        }
+
+        // Particle system
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.width = particle.style.height = Math.random() * 4 + 2 + 'px';
+            particle.style.animationDuration = Math.random() * 15 + 10 + 's';
+            particle.style.animationDelay = Math.random() * 5 + 's';
+            document.getElementById('particles-container').appendChild(particle);
+            
+            setTimeout(() => particle.remove(), 25000);
+        }
+
+        // Create particles periodically
+        setInterval(createParticle, 2000);
+        for (let i = 0; i < 5; i++) {
+            setTimeout(createParticle, i * 1000);
+        }
+
+        // Enhanced workflow simulation
+        const workflowNodes = document.querySelectorAll('.flowchart-node-group');
+        const workflowArrows = document.querySelectorAll('.flowchart-arrow');
+        
+        function resetWorkflow() {
+            workflowNodes.forEach(n => n.classList.remove('active'));
+            workflowArrows.forEach(a => a.classList.remove('active'));
+            flowStatus.innerHTML = '<p class="text-gray-400">Click a simulation button to see how traffic flows through your VPC</p>';
+        }
+        
+        function simulateFlow(path, description) {
+            resetWorkflow();
+            let index = 0;
+            
+            function activateNext() {
+                if (index < path.length) {
+                    const element = document.getElementById(path[index]);
+                    if (element) {
+                        element.classList.add('active');
+                        
+                        // Update status
+                        const stepDescriptions = {
+                            'node-user': '👤 User initiates request',
+                            'arrow-user-router': '📡 Request enters VPC',
+                            'node-router': '🔀 VPC Router processes request',
+                            'arrow-router-igw': '🌐 Checking Internet Gateway',
+                            'node-igw': '🌍 Internet Gateway validates request',
+                            'arrow-igw-rt': '📋 Consulting Route Table',
+                            'node-rt': '🗺️ Route Table determines path',
+                            'arrow-rt-nacl': '🛡️ Applying Network ACL rules',
+                            'node-nacl': '🔒 Network ACL permits traffic',
+                            'arrow-nacl-sg': '🔐 Security Group evaluation',
+                            'node-sg': '✅ Security Group allows traffic',
+                            'arrow-sg-ec2': '💻 Delivering to EC2 Instance',
+                            'node-ec2': '🎯 EC2 Instance processes request',
+                            'arrow-ec2-nat': '🔄 Outbound via NAT Gateway',
+                            'node-nat': '🌐 NAT Gateway for outbound traffic'
+                        };
+                        
+                        const step = stepDescriptions[path[index]] || `Step ${index + 1}`;
+                        flowStatus.innerHTML = `<p class="text-orange-400 font-semibold">${step}</p>`;
+                    }
+                    
+                    index++;
+                    setTimeout(activateNext, 800);
+                } else {
+                    flowStatus.innerHTML = `<p class="text-green-400 font-semibold">✅ ${description} completed successfully!</p>`;
+                }
+            }
+            
+            activateNext();
+        }
+        
+        simulateInbound.addEventListener('click', () => {
+            const inboundPath = [
+                'node-user', 'arrow-user-router', 'node-router', 'arrow-router-igw', 
+                'node-igw', 'arrow-igw-rt', 'node-rt', 'arrow-rt-nacl', 'node-nacl', 
+                'arrow-nacl-sg', 'node-sg', 'arrow-sg-ec2', 'node-ec2'
+            ];
+            simulateFlow(inboundPath, 'Inbound request flow');
+        });
+        
+        simulateOutbound.addEventListener('click', () => {
+            const outboundPath = [
+                'node-ec2', 'arrow-ec2-nat', 'node-nat', 'arrow-router-igw', 'node-igw'
+            ];
+            simulateFlow(outboundPath, 'Outbound request via NAT Gateway');
+        });
+        
+        resetSimulation.addEventListener('click', resetWorkflow);
+
+        // Enhanced navigation
+        const navLinks = document.querySelectorAll('.nav-link');
+        const navObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+                    const id = entry.target.getAttribute('id');
+                    navLinks.forEach(link => {
+                        link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                    });
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        document.querySelectorAll('section').forEach(section => navObserver.observe(section));
+        
+        // Enhanced loading animations
+        const loadingObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationDelay = entry.target.dataset.delay || '0s';
+                    entry.target.classList.add('visible');
+                    loadingObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.loading').forEach((el, index) => {
+            el.dataset.delay = `${index * 0.1}s`;
+            loadingObserver.observe(el);
+        });
+
+        // Mobile menu toggle
+        const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+        const navMenu = document.querySelector('nav .hidden.md\\:flex');
+        
+        if (mobileMenuToggle && navMenu) {
+            mobileMenuToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('hidden');
+                navMenu.classList.toggle('flex');
+                navMenu.classList.toggle('flex-col');
+                navMenu.classList.toggle('absolute');
+                navMenu.classList.toggle('top-full');
+                navMenu.classList.toggle('left-0');
+                navMenu.classList.toggle('w-full');
+                navMenu.classList.toggle('glass-card');
+                navMenu.classList.toggle('p-4');
+            });
+        }
+
+        // Event listeners
+        allInputs.forEach(input => {
+            input.addEventListener('input', calculateCIDR);
+            input.addEventListener('focus', (e) => {
+                e.target.style.boxShadow = '0 0 0 4px rgba(255, 153, 0, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.1)';
+            });
+            input.addEventListener('blur', (e) => {
+                e.target.style.boxShadow = 'inset 0 2px 4px rgba(0, 0, 0, 0.1)';
+            });
+        });
+        
+        window.addEventListener('scroll', updateScrollProgress);
+        
+        // Initial setup
+        calculateCIDR();
+        updateScrollProgress();
+        
+        // Smooth scrolling for navigation links
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Add keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                resetWorkflow();
+            }
+            if (e.key === '1' && e.ctrlKey) {
+                e.preventDefault();
+                simulateInbound.click();
+            }
+            if (e.key === '2' && e.ctrlKey) {
+                e.preventDefault();
+                simulateOutbound.click();
+            }
+        });
+        
+        console.log('🚀 Enhanced AWS VPC Guide loaded successfully!');
+        console.log('Keyboard shortcuts: Ctrl+1 (Inbound), Ctrl+2 (Outbound), Esc (Reset)');
+    });
+    </script>
+</body>
+</html>
